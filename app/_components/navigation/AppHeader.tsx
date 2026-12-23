@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { UserButton } from "@clerk/nextjs";
 import { Image as ImageIcon, MessageSquare, Orbit } from "lucide-react";
 
 const links = [
@@ -39,7 +40,7 @@ export const AppHeader = () => {
 
       <div className="flex shrink-0 items-center gap-2">
         <span className="hidden text-sm text-zinc-300 sm:inline">My account</span>
-        auth button end bichigdene
+        <UserButton />
       </div>
     </header>
   );
