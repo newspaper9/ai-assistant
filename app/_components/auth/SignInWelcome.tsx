@@ -12,15 +12,9 @@ export const SignInWelcome = () => (
       <p className="mt-4 leading-7 text-zinc-300">Sign in to chat with your AI assistant and create images.</p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-        
-        <SignInButton>
-           <button>Sign In</button>
-        </SignInButton>
+        <SignInButton>Sign In</SignInButton>
 
-        <SignUpButton>
-          <button>Sign Up</button>
-          <SignUpButton/>
-
+        <SignUpButton>Sign Up</SignUpButton>
       </div>
     </section>
   </main>
