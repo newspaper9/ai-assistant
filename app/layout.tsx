@@ -5,7 +5,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { AppHeader, SignInWelcome } from "./_components";
 import { Divide } from "lucide-react";
-import { WorkspaceProvider } from "./_components/WorkspaceProvider";
+import { WorkspaceProvider } from "./_components/workspace/WorkspaceProvider";
 
 export const metadata: Metadata = {
   title: "AI Assistant",
