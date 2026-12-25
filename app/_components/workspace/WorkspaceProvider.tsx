@@ -50,7 +50,6 @@ import { generateAssistantImage } from "../chat/actions";
 import { useChat } from "@ai-sdk/react";
 import { chatTransport } from "@/lib/server-chat-transport";
 import { getChatTurns } from "@/lib/chat-messages";
-// import { Workspace } from "@/index";
 
 const WorkspaceContext = createContext<Workspace | null>(null);
 
@@ -65,13 +64,20 @@ export const useWorkspaceContext = () => {
 export const WorkspaceProvider = ({ children }: PropsWithChildren) => {
   const [image, setImage] = useState<GeneratedImage | null>(null);
   const [isGeneratingImage, setIsGeneratingImage] = useState<boolean>(false);
+  const [imageError, setImageError] = useState("");
   const isImagePage = usePathname() === "/generate-image";
 
-  const { messages, sendMessage, status } = useChat({ transport: chatTransport });
+  const { messages, sendMessage, status, error: chatError } = useChat({ transport: chatTransport });
 
   const isChatBusy = status === "submitted" || status === "streaming";
   const pending = isImagePage ? isGeneratingImage : isChatBusy;
+  const failed = isImagePage ? imageError !== "" : chatError !== undefined;
+  const error = failed ? "Could not complete this request. Try again." : "";
+
   const turns = getChatTurns(messages);
+  const hasReply = turns.some((turn) => turn.answer !== "");
+
+  const visibleTurns = turns.filter((turn, index) => turn.answer !== "" || (hasReply && isChatBusy && index === turns.length - 1));
 
   const send = async (rawPrompt: string): Promise<boolean> => {
     const prompt = rawPrompt.trim();
@@ -79,6 +85,7 @@ export const WorkspaceProvider = ({ children }: PropsWithChildren) => {
 
     try {
       if (isImagePage) {
+        setImageError("");
         setIsGeneratingImage(true);
         const generatedImage = await generateAssistantImage(prompt);
         setImage(generatedImage);
@@ -88,6 +95,7 @@ export const WorkspaceProvider = ({ children }: PropsWithChildren) => {
 
       return true;
     } catch {
+      if (isImagePage) setImageError("failed");
       return false;
     } finally {
       if (isImagePage) {
@@ -97,9 +105,10 @@ export const WorkspaceProvider = ({ children }: PropsWithChildren) => {
   };
 
   const workspace: Workspace = {
-    turns,
+    turns: visibleTurns,
     pending,
     image,
+    error,
     send,
   };
 

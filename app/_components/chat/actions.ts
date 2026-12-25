@@ -1,27 +1,33 @@
 "use server";
 
 import { openai } from "@ai-sdk/openai";
-import { generateImage, convertToModelMessages, type UIMessage, streamText, toUIMessageStream} from "ai";
-import { promptSchema} from "@/schemas/model"
+import { auth } from "@clerk/nextjs/server";
+import { generateImage, convertToModelMessages, streamText, toUIMessageStream, type UIMessage } from "ai";
+import { promptSchema } from "@/schemas/model";
 
+const requireUser = async () => {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Unauthorized");
+};
 
-export const streamChat= async({messages}: {messages: UIMessage[]})=>{
-  const convertedMessages= await convertToModelMessages(messages);
-
+export const streamChat = async ({ messages }: { messages: UIMessage[] }) => {
+  await requireUser();
   const result = streamText({
     model: openai.chat("gpt-6-luna"),
-    messages:convertedMessages,
+    messages: await convertToModelMessages(messages),
   });
-  return toUIMessageStream({ stream: result.stream});
-}
+  return toUIMessageStream({ stream: result.stream });
+};
+
 export const generateAssistantImage = async (prompt: string) => {
-  const validPrompt=promptSchema.parse(prompt);
+  await requireUser();
+  const validPrompt = promptSchema.parse(prompt);
   const result = await generateImage({
     model: openai.image("gpt-image-2.6-flare"),
-    prompt,
+    prompt: validPrompt,
     size: "1024x1024",
-    maxRetries:0,
+    maxRetries: 0,
     providerOptions: { openai: { outputFormat: "png" } },
   });
-  return { url: `data:image/png;base64,${result.images[0].base64}`, prompt };
+  return { url: `data:image/png;base64,${result.images[0].base64}`, prompt: validPrompt };
 };
